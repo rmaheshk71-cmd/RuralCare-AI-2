@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RuralCare AI — Health Triage, Education & Policy Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #0066CC;
+      --primary-dark: #004C99;
+      --primary-light: #EBF4FF;
+      --accent-green: #10B981;
+      --accent-green-light: #D1FAE5;
+      --danger: #EF4444;
+      --danger-light: #FEE2E2;
+      --warning: #F59E0B;
+      --warning-light: #FEF3C7;
+      --bg-slate: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border-color: #E2E8F0;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-sm: 0 4px 12px rgba(0, 102, 204, 0.05);
+      --shadow-md: 0 8px 24px rgba(0, 102, 204, 0.08);
+      --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background-color: var(--bg-slate); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Top Nav Bar */
+    header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.25rem; color: var(--primary); }
+    .brand i { background: var(--primary-light); padding: 10px; border-radius: 12px; color: var(--primary); }
+    .nav-links { display: flex; gap: 8px; align-items: center; }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+    .nav-btn:hover, .nav-btn.active { background: var(--primary-light); color: var(--primary); }
+
+    /* Offline Status Pill */
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+    }
+    .status-online { background: var(--accent-green-light); color: var(--accent-green); border: 1px solid #A7F3D0; }
+    .status-offline { background: var(--warning-light); color: #B45309; border: 1px solid #FDE68A; }
+
+    .user-pill {
+      background: var(--bg-slate);
+      border: 1px solid var(--border-color);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Layout Containers */
+    main { flex: 1; max-width: 1240px; width: 100%; margin: 24px auto; padding: 0 24px; }
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      margin-bottom: 20px;
+    }
+
+    /* Grids */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+
+    /* Stat Cards */
+    .stat-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+    .stat-blue { background: var(--primary-light); color: var(--primary); }
+    .stat-green { background: var(--accent-green-light); color: var(--accent-green); }
+    .stat-warning { background: var(--warning-light); color: var(--warning); }
+    .stat-danger { background: var(--danger-light); color: var(--danger); }
+    .stat-value { font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+    .stat-label { color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
+
+    /* Forms */
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.88rem; }
+    .form-control {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.15); }
+    .btn {
+      padding: 12px 22px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+    .btn-outline:hover { background: var(--primary-light); }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #DC2626; }
+    .btn-block { width: 100%; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-CRITICAL { background: var(--danger-light); color: var(--danger); }
+    .badge-HIGH { background: var(--warning-light); color: var(--warning); }
+    .badge-MEDIUM { background: var(--primary-light); color: var(--primary); }
+    .badge-LOW { background: var(--accent-green-light); color: var(--accent-green); }
+
+    /* Auth Screen */
+    .auth-wrapper { max-width: 440px; margin: 40px auto; }
+    .auth-header { text-align: center; margin-bottom: 24px; }
+    .auth-header i { font-size: 2.5rem; color: var(--primary); margin-bottom: 12px; }
+    .role-tabs { display: flex; background: var(--bg-slate); padding: 4px; border-radius: var(--radius-md); margin-bottom: 20px; }
+    .role-tab { flex: 1; text-align: center; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; color: var(--text-muted); transition: all 0.2s; }
+    .role-tab.active { background: white; color: var(--primary); box-shadow: var(--shadow-sm); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 14px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 0.9rem; }
+    th { font-weight: 700; color: var(--text-muted); background: var(--bg-slate); }
+    tr:hover { background: var(--primary-light); }
+
+    /* Symptoms Selector Pills */
+    .symptoms-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: var(--bg-slate);
+      border: 1px solid var(--border-color);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+    }
+    .chip.selected { background: var(--primary); color: white; border-color: var(--primary); }
+
+    /* Education & Policy Cards */
+    .edu-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s;
+    }
+    .edu-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .edu-header { padding: 20px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; gap: 14px; }
+    .edu-header i { font-size: 1.8rem; }
+    .edu-body { padding: 20px; }
+    .edu-body h4 { margin-bottom: 8px; font-size: 1.05rem; }
+    .edu-body p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px; }
+
+    /* Result Box */
+    .result-card { border-left: 6px solid var(--primary); }
+    .result-card.CRITICAL { border-left-color: var(--danger); }
+    .result-card.HIGH { border-left-color: var(--warning); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--text-main);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      z-index: 1000;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER NAV -->
+  <header>
+    <div class="brand">
+      <i class="fa-solid fa-heart-pulse"></i>
+      <span>RuralCare AI</span>
+    </div>
+    
+    <div class="nav-links" id="nav-items" style="display: none;">
+      <!-- Doctor Nav -->
+      <div id="doctor-nav" style="display: flex; gap: 6px;">
+        <button class="nav-btn active" onclick="showScreen('doctor-dash-screen')"><i class="fa-solid fa-chart-pie"></i> Clinical Dashboard</button>
+        <button class="nav-btn" onclick="showScreen('triage-screen')"><i class="fa-solid fa-notes-medical"></i> AI Triage</button>
+        <button class="nav-btn" onclick="showScreen('patients-screen')"><i class="fa-solid fa-users"></i> Patients</button>
+      </div>
+
+      <!-- Patient / User Nav -->
+      <div id="patient-nav" style="display: none; gap: 6px;">
+        <button class="nav-btn active" onclick="showScreen('patient-dash-screen')"><i class="fa-solid fa-user-doctor"></i> My Health Portal</button>
+        <button class="nav-btn" onclick="showScreen('triage-screen')"><i class="fa-solid fa-stethoscope"></i> Symptom Checker</button>
+        <button class="nav-btn" onclick="showScreen('education-screen')"><i class="fa-solid fa-book-medical"></i> Health Education</button>
+        <button class="nav-btn" onclick="showScreen('policy-screen')"><i class="fa-solid fa-landmark"></i> Government Schemes</button>
+      </div>
+
+      <!-- Common Emergency Nav -->
+      <button class="nav-btn" onclick="showScreen('emergency-screen')"><i class="fa-solid fa-truck-medical"></i> SOS Referral</button>
+      
+      <!-- Offline Toggle Badge -->
+      <div id="offline-status" class="status-badge status-online" onclick="toggleOfflineMode()" title="Click to test offline clinical rule engine mode">
+        <i class="fa-solid fa-wifi"></i> <span id="status-text">ONLINE (Gemini 2.5)</span>
+      </div>
+
+      <button class="nav-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    </div>
+
+    <div class="user-pill" id="user-display" style="display: none;">Doctor 1</div>
+  </header>
+
+  <main>
+    <!-- LOGIN SCREEN WITH TWO CREDENTIAL MODES -->
+    <div id="login-screen" class="screen active">
+      <div class="auth-wrapper card">
+        <div class="auth-header">
+          <i class="fa-solid fa-staff-snake"></i>
+          <h2>RuralCare AI Portal</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;">Select role to log in with dedicated credentials</p>
+        </div>
+
+        <div class="role-tabs">
+          <div class="role-tab active" id="tab-doctor" onclick="selectRole('doctor')">
+            <i class="fa-solid fa-user-md"></i> Doctor / Health Worker
+          </div>
+          <div class="role-tab" id="tab-patient" onclick="selectRole('patient')">
+            <i class="fa-solid fa-hospital-user"></i> Patient / Villager
+          </div>
+        </div>
+
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="login-user" class="form-control" value="doctor1" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-pass" class="form-control" value="password123" required>
+          </div>
+          
+          <button type="submit" class="btn btn-primary btn-block" style="padding: 13px;">
+            Sign In to Portal <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <div style="margin-top: 20px; background: var(--bg-slate); padding: 14px; border-radius: 12px; font-size: 0.85rem;">
+          <div style="font-weight: 700; color: var(--primary); margin-bottom: 6px;">💡 Pre-seeded Demo Credentials:</div>
+          <div>• <strong>Doctor Login:</strong> <code>doctor1</code> / <code>password123</code></div>
+          <div>• <strong>Patient Login:</strong> <code>patient1</code> / <code>password123</code></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCTOR DASHBOARD SCREEN -->
+    <div id="doctor-dash-screen" class="screen">
+      <h2 style="margin-bottom: 20px;">Doctor & Health Worker Clinical Dashboard</h2>
+      <div class="grid-4" style="margin-bottom: 24px;">
+        <div class="stat-card">
+          <div class="stat-icon stat-blue"><i class="fa-solid fa-hospital-user"></i></div>
+          <div>
+            <div class="stat-value" id="stat-total-patients">0</div>
+            <div class="stat-label">Total Patients</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-danger"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div>
+            <div class="stat-value" id="stat-high-risk">0</div>
+            <div class="stat-label">Critical / High Risk</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-warning"><i class="fa-solid fa-share-nodes"></i></div>
+          <div>
+            <div class="stat-value" id="stat-referrals">0</div>
+            <div class="stat-label">Hospital Referrals</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-green"><i class="fa-solid fa-shield-halved"></i></div>
+          <div>
+            <div class="stat-value" id="engine-mode-name">Gemini 2.5</div>
+            <div class="stat-label">AI Diagnostic Engine</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3>Registered Patients Registry</h3>
+            <button class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem;" onclick="showScreen('triage-screen')">+ Start Triage</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Patient Name</th>
+                <th>Age/Gender</th>
+                <th>Village</th>
+                <th>Phone</th>
+              </tr>
+            </thead>
+            <tbody id="patient-table-body">
+              <tr><td colspan="4">Loading patients...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Nearest Referral Facilities</h3>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">GPS Haversine Real-time Distance Engine</p>
+          <div id="hospital-list-dash">Loading hospitals...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT DASHBOARD SCREEN -->
+    <div id="patient-dash-screen" class="screen">
+      <div class="card" style="background: linear-gradient(135deg, #0066CC 0%, #004C99 100%); color: white;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h2 style="font-size: 1.8rem; margin-bottom: 6px;">Welcome, Ramesh Kumar! 👋</h2>
+            <p style="opacity: 0.9; font-size: 0.95rem;">Mangarh Village • Patient ID: #PAT-1029</p>
+          </div>
+          <button class="btn" style="background: rgba(255,255,255,0.2); color: white;" onclick="showScreen('triage-screen')">
+            <i class="fa-solid fa-stethoscope"></i> Check Symptoms Now
+          </button>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 24px;">
+        <div class="card" style="margin-bottom: 0;">
+          <h4 style="color: var(--primary); margin-bottom: 10px;"><i class="fa-solid fa-heart-pulse"></i> Recent Vitals Check</h4>
+          <div style="font-size: 0.9rem; line-height: 1.8;">
+            <div>• <strong>Blood Pressure:</strong> 120/80 mmHg (Normal)</div>
+            <div>• <strong>Heart Rate:</strong> 72 bpm</div>
+            <div>• <strong>SPO2 Level:</strong> 98%</div>
+            <div>• <strong>Last Check:</strong> Yesterday by Dr. Health Worker</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+          <h4 style="color: var(--accent-green); margin-bottom: 10px;"><i class="fa-solid fa-shield-cat"></i> Health Insurance Status</h4>
+          <div style="font-size: 0.9rem; line-height: 1.8;">
+            <div>• <strong>Scheme:</strong> Ayushman Bharat (PM-JAY)</div>
+            <div>• <strong>Cover Balance:</strong> ₹5,00,000 / family</div>
+            <div>• <strong>Status:</strong> <span class="badge badge-LOW">Active</span></div>
+            <div>• <strong>Card ID:</strong> AB-9921-8812</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+          <h4 style="color: var(--warning); margin-bottom: 10px;"><i class="fa-solid fa-hospital-user"></i> Primary Health Center</h4>
+          <div style="font-size: 0.9rem; line-height: 1.8;">
+            <div>• <strong>Centre:</strong> Chaka Community Health Centre</div>
+            <div>• <strong>Distance:</strong> 4.0 km away</div>
+            <div>• <strong>Helpline:</strong> +91 98765 43210</div>
+            <div>• <strong>Ambulance SOS:</strong> Call 108 / 102</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRIAGE & SYMPTOM CHECKER SCREEN -->
+    <div id="triage-screen" class="screen">
+      <div class="card" style="max-width: 820px; margin: 0 auto;">
+        <h2><i class="fa-solid fa-notes-medical" style="color: var(--primary);"></i> AI Diagnostic & Symptom Assessment</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 0.9rem;">Input vitals & clinical symptoms to generate instant clinical risk level, first aid, & referral guidance.</p>
+        
+        <form onsubmit="handleTriageSubmit(event)">
+          <div class="form-group">
+            <label>Select Patient</label>
+            <select id="triage-patient-id" class="form-control" required></select>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px;">
+            <div class="form-group">
+              <label>Temp (°F)</label>
+              <input type="number" step="0.1" id="v-temp" class="form-control" value="98.6" required>
+            </div>
+            <div class="form-group">
+              <label>Heart Rate (bpm)</label>
+              <input type="number" id="v-hr" class="form-control" value="75" required>
+            </div>
+            <div class="form-group">
+              <label>Blood Pressure</label>
+              <input type="text" id="v-bp" class="form-control" value="120/80" required>
+            </div>
+            <div class="form-group">
+              <label>SPO2 (%)</label>
+              <input type="number" id="v-o2" class="form-control" value="98" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Select Symptoms (Click to toggle)</label>
+            <div class="symptoms-grid" id="symptoms-container">
+              <div class="chip" onclick="toggleChip(this)">Fever</div>
+              <div class="chip" onclick="toggleChip(this)">Cough</div>
+              <div class="chip" onclick="toggleChip(this)">Chest Pain</div>
+              <div class="chip" onclick="toggleChip(this)">Shortness of Breath</div>
+              <div class="chip" onclick="toggleChip(this)">Severe Headache</div>
+              <div class="chip" onclick="toggleChip(this)">Abdominal Pain</div>
+              <div class="chip" onclick="toggleChip(this)">Vomiting</div>
+              <div class="chip" onclick="toggleChip(this)">Dizziness</div>
+              <div class="chip" onclick="toggleChip(this)">Diarrhea</div>
+              <div class="chip" onclick="toggleChip(this)">Fatigue</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Medical History / Pre-existing Conditions</label>
+            <input type="text" id="triage-history" class="form-control" placeholder="e.g. Hypertension, Diabetes, Asthma">
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" style="padding: 14px;">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Run Clinical Diagnostic Assessment
+          </button>
+        </form>
+      </div>
+
+      <!-- TRIAGE RESULT CONTAINER -->
+      <div id="triage-result" style="display: none; max-width: 820px; margin: 24px auto;">
+        <div class="card result-card" id="result-card-element">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <span id="result-risk-badge" class="badge badge-HIGH">HIGH RISK</span>
+              <h2 id="result-disease" style="margin-top: 8px;">Acute Bronchial Infection</h2>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">AI CONFIDENCE</div>
+              <div id="result-confidence" style="font-size: 1.4rem; font-weight: 800; color: var(--primary);">92%</div>
+            </div>
+          </div>
+
+          <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--border-color);">
+
+          <div style="margin-bottom: 16px;">
+            <h4 style="color: var(--primary); margin-bottom: 6px;"><i class="fa-solid fa-kit-medical"></i> Immediate First Aid Instructions:</h4>
+            <p id="result-firstaid" style="font-size: 0.95rem; line-height: 1.5;">Keep patient seated upright. Administer warm hydration.</p>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <h4 style="color: var(--primary); margin-bottom: 6px;"><i class="fa-solid fa-microscope"></i> Recommended Diagnostic Tests:</h4>
+            <p id="result-tests" style="font-size: 0.95rem;">Rapid Malarial Test, Sputum Culture</p>
+          </div>
+
+          <div style="background: var(--bg-slate); padding: 14px; border-radius: var(--radius-md);">
+            <h4 style="margin-bottom: 4px; font-size: 0.9rem;"><i class="fa-solid fa-brain"></i> Clinical Explanation:</h4>
+            <p id="result-explanation" style="font-size: 0.88rem; color: var(--text-muted);"></p>
+          </div>
+
+          <div style="margin-top: 20px;" id="referral-alert-box">
+            <button class="btn btn-danger btn-block" onclick="showScreen('emergency-screen')">
+              <i class="fa-solid fa-truck-medical"></i> Hospital Referral Required — Open Referral Map
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEALTH EDUCATION MODULE SCREEN -->
+    <div id="education-screen" class="screen">
+      <h2 style="margin-bottom: 8px;"><i class="fa-solid fa-book-medical" style="color: var(--primary);"></i> Rural Health Education & Awareness Hub</h2>
+      <p style="color: var(--text-muted); margin-bottom: 24px;">Essential preventive health guides for rural families and community health workers.</p>
+
+      <div class="grid-3">
+        <div class="edu-card">
+          <div class="edu-header">
+            <i class="fa-solid fa-person-breastfeeding"></i>
+            <div>
+              <h3 style="font-size: 1.1rem;">Maternal & Child Care</h3>
+              <span style="font-size: 0.8rem; opacity: 0.8;">Antenatal & Infant Nutrition</span>
+            </div>
+          </div>
+          <div class="edu-body">
+            <h4>Key Preventive Guidelines:</h4>
+            <p>• Consume Iron & Folic Acid tablets daily during pregnancy.<br>• Complete 4 antenatal health checkups at local Primary Health Center.<br>• Exclusive breastfeeding for the first 6 months of newborn life.</p>
+            <button class="btn btn-outline btn-block" onclick="alert('Showing full Maternal Care Guide')">Read Full Guide</button>
+          </div>
+        </div>
+
+        <div class="edu-card">
+          <div class="edu-header" style="background: var(--accent-green-light); color: var(--accent-green);">
+            <i class="fa-solid fa-mosquito"></i>
+            <div>
+              <h3 style="font-size: 1.1rem;">Dengue & Malaria Control</h3>
+              <span style="font-size: 0.8rem; opacity: 0.8;">Vector-Borne Infection Prevention</span>
+            </div>
+          </div>
+          <div class="edu-body">
+            <h4>Key Preventive Guidelines:</h4>
+            <p>• Avoid stagnant water near houses to prevent mosquito breeding.<br>• Use insecticide-treated bed nets while sleeping.<br>• Seek immediate malaria blood test if high fever with chills occurs.</p>
+            <button class="btn btn-outline btn-block" onclick="alert('Showing Vector Protection Guide')">Read Full Guide</button>
+          </div>
+        </div>
+
+        <div class="edu-card">
+          <div class="edu-header" style="background: var(--warning-light); color: var(--warning);">
+            <i class="fa-solid fa-glass-water"></i>
+            <div>
+              <h3 style="font-size: 1.1rem;">Safe Water & Sanitation</h3>
+              <span style="font-size: 0.8rem; opacity: 0.8;">Diarrhea & Cholera Prevention</span>
+            </div>
+          </div>
+          <div class="edu-body">
+            <h4>Key Preventive Guidelines:</h4>
+            <p>• Boil drinking water for at least 10 minutes or use chlorine tablets.<br>• Prepare homemade Oral Rehydration Solution (ORS) for dehydration.<br>• Wash hands with soap before meals and after sanitation.</p>
+            <button class="btn btn-outline btn-block" onclick="alert('Showing Safe Sanitation Guide')">Read Full Guide</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POLICY & GOVERNMENT SCHEMES SCREEN -->
+    <div id="policy-screen" class="screen">
+      <h2 style="margin-bottom: 8px;"><i class="fa-solid fa-landmark" style="color: var(--primary);"></i> Government Health Policies & Welfare Schemes</h2>
+      <p style="color: var(--text-muted); margin-bottom: 24px;">National rural health benefits, financial coverage schemes, & free medicine access.</p>
+
+      <div class="grid-2">
+        <div>
+          <div class="card" style="border-left: 6px solid var(--primary);">
+            <h3 style="color: var(--primary); margin-bottom: 6px;">Ayushman Bharat (PM-JAY)</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">World's largest government-funded health assurance scheme.</p>
+            <div style="font-size: 0.9rem; line-height: 1.7; margin-bottom: 16px;">
+              <div>• <strong>Coverage:</strong> ₹5,00,000 per family per year for secondary & tertiary hospital care.</div>
+              <div>• <strong>Benefits:</strong> Free cashless hospitalization across 28,000+ empanelled hospitals.</div>
+              <div>• <strong>Eligibility:</strong> Rural BPL families listed under SECC database.</div>
+            </div>
+            <button class="btn btn-primary" onclick="alert('Card Status: Active for pre-seeded user.')">Check Card Status</button>
+          </div>
+
+          <div class="card" style="border-left: 6px solid var(--accent-green);">
+            <h3 style="color: var(--accent-green); margin-bottom: 6px;">PM Bharatiya Janaushadhi Pariyojana</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">Affordable Quality Medicines for Rural Citizens.</p>
+            <div style="font-size: 0.9rem; line-height: 1.7; margin-bottom: 16px;">
+              <div>• <strong>Discount:</strong> 50% to 90% savings on high-quality generic medicines.</div>
+              <div>• <strong>Availability:</strong> Over 10,000+ Janaushadhi Kendras across rural blocks.</div>
+            </div>
+            <button class="btn btn-outline" onclick="showScreen('emergency-screen')">Locate Nearest Kendra</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="background: var(--bg-slate);">
+            <h3>🔍 Scheme Eligibility Calculator</h3>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">Instantly check which welfare policies you qualify for.</p>
+            
+            <div class="form-group">
+              <label>Annual Family Income</label>
+              <select class="form-control" id="calc-income">
+                <option value="low">Below ₹1.5 Lakhs (BPL)</option>
+                <option value="mid">₹1.5 - ₹3 Lakhs</option>
+                <option value="high">Above ₹3 Lakhs</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Category / Special Needs</label>
+              <select class="form-control" id="calc-cat">
+                <option value="pregnant">Pregnant / Lactating Mother</option>
+                <option value="senior">Senior Citizen (60+)</option>
+                <option value="general">General Rural Resident</option>
+              </select>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="calculateSchemeEligibility()">
+              Calculate Qualified Schemes
+            </button>
+
+            <div id="eligibility-result" style="margin-top: 16px; display: none; padding: 14px; background: white; border-radius: 10px; border: 1px solid var(--border-color);">
+              <h4 style="color: var(--accent-green);"><i class="fa-solid fa-circle-check"></i> Qualified Schemes Found:</h4>
+              <ul style="font-size: 0.88rem; margin-top: 8px; padding-left: 20px; line-height: 1.6;" id="eligibility-list">
+                <!-- JS populated -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENTS LIST SCREEN (Doctor only) -->
+    <div id="patients-screen" class="screen">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h2>Rural Patient Registry</h2>
+          <button class="btn btn-primary" onclick="alert('Patient registry synced with local database.')">+ Register Patient</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Age</th>
+              <th>Gender</th>
+              <th>Village</th>
+              <th>Contact Phone</th>
+            </tr>
+          </thead>
+          <tbody id="full-patient-list">
+            <tr><td colspan="6">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EMERGENCY SOS SCREEN -->
+    <div id="emergency-screen" class="screen">
+      <div class="card" style="border-top: 6px solid var(--danger);">
+        <h2><i class="fa-solid fa-truck-medical" style="color: var(--danger);"></i> Emergency Hospital Referral & SOS Locator</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">Real-time GPS Haversine distance calculation to nearest emergency referral centres.</p>
+        
+        <div id="hospital-full-list" class="grid-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast">Message</div>
+
+  <script>
+    const API_BASE = window.location.origin;
+    let token = localStorage.getItem("token") || "";
+    let userRole = localStorage.getItem("userRole") || "doctor";
+    let isOfflineMode = false;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3000);
+    }
+
+    function selectRole(role) {
+      userRole = role;
+      document.getElementById("tab-doctor").classList.toggle("active", role === 'doctor');
+      document.getElementById("tab-patient").classList.toggle("active", role === 'patient');
+
+      if (role === 'doctor') {
+        document.getElementById("login-user").value = "doctor1";
+        document.getElementById("login-pass").value = "password123";
+      } else {
+        document.getElementById("login-user").value = "patient1";
+        document.getElementById("login-pass").value = "password123";
+      }
+    }
+
+    function toggleOfflineMode() {
+      isOfflineMode = !isOfflineMode;
+      const b = document.getElementById("offline-status");
+      const text = document.getElementById("status-text");
+      const modeName = document.getElementById("engine-mode-name");
+
+      if (isOfflineMode) {
+        b.className = "status-badge status-offline";
+        text.innerText = "OFFLINE (Rule Engine)";
+        if (modeName) modeName.innerText = "Local Rules";
+        showToast("Switched to Offline Mode (Local Rule Triage)");
+      } else {
+        b.className = "status-badge status-online";
+        text.innerText = "ONLINE (Gemini 2.5)";
+        if (modeName) modeName.innerText = "Gemini 2.5";
+        showToast("Switched to Online Mode (Gemini AI)");
+      }
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+
+      if (id === 'doctor-dash-screen') loadDashboard();
+      if (id === 'patient-dash-screen') loadDashboard();
+      if (id === 'triage-screen') loadTriageForm();
+      if (id === 'patients-screen') loadPatients();
+      if (id === 'emergency-screen') loadEmergencyHospitals();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("login-user").value;
+      const p = document.getElementById("login-pass").value;
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: u, password: p })
+        });
+        if (!res.ok) throw new Error("Invalid credentials");
+        const data = await res.json();
+        token = data.access_token;
+        userRole = data.role || (u.includes("doctor") ? "doctor" : "patient");
+        
+        localStorage.setItem("token", token);
+        localStorage.setItem("userRole", userRole);
+        
+        document.getElementById("nav-items").style.display = "flex";
+        document.getElementById("user-display").style.display = "block";
+        document.getElementById("user-display").innerText = userRole === "doctor" ? "Dr. Health Worker" : "Ramesh Kumar (Patient)";
+
+        // Toggle nav bars based on role
+        document.getElementById("doctor-nav").style.display = userRole === "doctor" ? "flex" : "none";
+        document.getElementById("patient-nav").style.display = userRole === "patient" ? "flex" : "none";
+
+        showToast(`Signed in as ${userRole.toUpperCase()}`);
+        showScreen(userRole === "doctor" ? "doctor-dash-screen" : "patient-dash-screen");
+      } catch (err) {
+        showToast("Login failed: " + err.message);
+      }
+    }
+
+    function logout() {
+      token = "";
+      localStorage.removeItem("token");
+      document.getElementById("nav-items").style.display = "none";
+      document.getElementById("user-display").style.display = "none";
+      showScreen("login-screen");
+    }
+
+    async function loadDashboard() {
+      if (!token) return logout();
+      try {
+        const [statsRes, patientsRes, hospitalsRes] = await Promise.all([
+          fetch(`${API_BASE}/triage/statistics`, { headers: { Authorization: `Bearer ${token}` } }),
+          fetch(`${API_BASE}/patients/`, { headers: { Authorization: `Bearer ${token}` } }),
+          fetch(`${API_BASE}/hospitals/?lat=25.3444&lon=81.8463`, { headers: { Authorization: `Bearer ${token}` } })
+        ]);
+
+        const stats = await statsRes.json();
+        const patients = await patientsRes.json();
+        const hospitals = await hospitalsRes.json();
+
+        if (document.getElementById("stat-total-patients")) {
+          document.getElementById("stat-total-patients").innerText = stats.total_patients || patients.length;
+          document.getElementById("stat-high-risk").innerText = stats.high_risk_patients || 0;
+          document.getElementById("stat-referrals").innerText = stats.total_referrals || 0;
+        }
+
+        // Table
+        const tbody = document.getElementById("patient-table-body");
+        if (tbody) {
+          tbody.innerHTML = patients.map(p => `
+            <tr>
+              <td><strong>${p.name}</strong></td>
+              <td>${p.age} y/o (${p.gender})</td>
+              <td>${p.village}</td>
+              <td>${p.phone}</td>
+            </tr>
+          `).join("");
+        }
+
+        // Hospitals
+        const hospDash = document.getElementById("hospital-list-dash");
+        if (hospDash) {
+          hospDash.innerHTML = hospitals.map(h => `
+            <div style="padding: 12px; background: var(--bg-slate); border-radius: 10px; margin-bottom: 10px;">
+              <div style="font-weight: 700;">${h.name}</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
+                <i class="fa-solid fa-location-dot" style="color: var(--primary);"></i> ${h.distance} km away • ${h.travel_time}
+              </div>
+            </div>
+          `).join("");
+        }
+
+      } catch (err) {
+        showToast("Error loading dashboard data");
+      }
+    }
+
+    async function loadTriageForm() {
+      if (!token) return;
+      const res = await fetch(`${API_BASE}/patients/`, { headers: { Authorization: `Bearer ${token}` } });
+      const patients = await res.json();
+      const sel = document.getElementById("triage-patient-id");
+      sel.innerHTML = patients.map(p => `<option value="${p.id}">${p.name} (${p.village})</option>`).join("");
+    }
+
+    function toggleChip(el) {
+      el.classList.toggle("selected");
+    }
+
+    async function handleTriageSubmit(e) {
+      e.preventDefault();
+      const pid = parseInt(document.getElementById("triage-patient-id").value);
+      const temp = parseFloat(document.getElementById("v-temp").value);
+      const hr = parseInt(document.getElementById("v-hr").value);
+      const bp = document.getElementById("v-bp").value;
+      const o2 = parseInt(document.getElementById("v-o2").value);
+      const history = document.getElementById("triage-history").value;
+
+      const selectedChips = Array.from(document.querySelectorAll("#symptoms-container .chip.selected")).map(c => c.innerText);
+      if (selectedChips.length === 0) selectedChips.push("General Malaise");
+
+      const payload = {
+        patient_id: pid,
+        symptoms: selectedChips,
+        temperature: temp,
+        heart_rate: hr,
+        blood_pressure: bp,
+        oxygen_level: o2,
+        is_pregnant: false,
+        medical_history: history
+      };
+
+      showToast(isOfflineMode ? "Running Local Rule-Based Clinical Engine..." : "Running Gemini AI Clinical Analysis...");
+
+      try {
+        let data;
+        if (isOfflineMode) {
+          // Client-side offline triage calculation fallback
+          data = runClientOfflineTriage(payload);
+        } else {
+          const res = await fetch(`${API_BASE}/triage/`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify(payload)
+          });
+          data = await res.json();
+        }
+        
+        document.getElementById("triage-result").style.display = "block";
+        document.getElementById("result-card-element").className = `card result-card ${data.risk_level}`;
+        document.getElementById("result-risk-badge").className = `badge badge-${data.risk_level}`;
+        document.getElementById("result-risk-badge").innerText = `${data.risk_level} RISK`;
+        document.getElementById("result-disease").innerText = data.disease_prediction;
+        document.getElementById("result-confidence").innerText = Math.round(data.confidence * 100) + "%";
+        document.getElementById("result-firstaid").innerText = data.first_aid;
+        document.getElementById("result-tests").innerText = data.recommended_tests;
+        document.getElementById("result-explanation").innerText = data.explanation;
+
+        showToast("Triage assessment complete!");
+      } catch (err) {
+        showToast("Triage failed: " + err.message);
+      }
+    }
+
+    function runClientOfflineTriage(p) {
+      let risk = "LOW";
+      let disease = "Mild Upper Respiratory Tract Infection";
+      let aid = "Rest, adequate oral hydration, and warm fluid intake.";
+      let tests = "Routine physical checkup.";
+      let exp = "Vitals are stable within normal ranges.";
+      let conf = 0.92;
+
+      if (p.oxygen_level < 92 || p.symptoms.includes("Chest Pain") || p.symptoms.includes("Shortness of Breath")) {
+        risk = "CRITICAL";
+        disease = "Acute Cardiorespiratory Distress / Hypertensive Emergency";
+        aid = "Keep patient seated upright. Administer emergency oxygen if available. Arrange immediate transport to tertiary hospital.";
+        tests = "ECG, Chest X-Ray, Arterial Blood Gas";
+        exp = "[Offline Engine] Critical indicator detected: Low oxygen saturation (<92%) or severe dyspnea/chest pain.";
+        conf = 0.95;
+      } else if (p.temperature > 102 || p.heart_rate > 110) {
+        risk = "HIGH";
+        disease = "Acute Severe Febrile Illness / Typhoid or Malaria Syndrome";
+        aid = "Cold compress for high fever, oral rehydration therapy, monitor vitals every 30 minutes.";
+        tests = "Rapid Malarial Diagnostic Test, Complete Blood Count";
+        exp = "[Offline Engine] High vital elevation: Temperature >102°F or Tachycardia.";
+        conf = 0.88;
+      }
+
+      return {
+        risk_level: risk,
+        disease_prediction: disease,
+        confidence: conf,
+        first_aid: aid,
+        recommended_tests: tests,
+        explanation: exp,
+        referral_required: risk === "CRITICAL" || risk === "HIGH"
+      };
+    }
+
+    function calculateSchemeEligibility() {
+      const inc = document.getElementById("calc-income").value;
+      const cat = document.getElementById("calc-cat").value;
+
+      const list = document.getElementById("eligibility-list");
+      let items = [
+        "<strong>PM Bharatiya Janaushadhi Pariyojana:</strong> Qualified for 50-90% discount on generic medicines.",
+        "<strong>National Health Mission (NRHM):</strong> Qualified for free 108/102 emergency ambulance transport."
+      ];
+
+      if (inc === "low") {
+        items.unshift("<strong>Ayushman Bharat (PM-JAY):</strong> Fully Qualified for ₹5,00,000 annual family hospital cover.");
+      }
+      if (cat === "pregnant") {
+        items.push("<strong>Janani Suraksha Yojana (JSY):</strong> Qualified for ₹1,400 direct cash assistance for hospital delivery.");
+      }
+      if (cat === "senior") {
+        items.push("<strong>Vayoshri & Ayushman Senior Cover:</strong> Qualified for free geriatric consultations & priority hospital care.");
+      }
+
+      list.innerHTML = items.map(i => `<li>${i}</li>`).join("");
+      document.getElementById("eligibility-result").style.display = "block";
+    }
+
+    async function loadPatients() {
+      const res = await fetch(`${API_BASE}/patients/`, { headers: { Authorization: `Bearer ${token}` } });
+      const patients = await res.json();
+      document.getElementById("full-patient-list").innerHTML = patients.map(p => `
+        <tr>
+          <td>#${p.id}</td>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.age}</td>
+          <td>${p.gender}</td>
+          <td>${p.village}</td>
+          <td>${p.phone}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadEmergencyHospitals() {
+      const res = await fetch(`${API_BASE}/hospitals/?lat=25.3444&lon=81.8463`, { headers: { Authorization: `Bearer ${token}` } });
+      const hospitals = await res.json();
+      document.getElementById("hospital-full-list").innerHTML = hospitals.map(h => `
+        <div class="card" style="margin-bottom: 0;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <h3>${h.name}</h3>
+            <span class="badge badge-LOW">${h.type}</span>
+          </div>
+          <p style="color: var(--text-muted); margin-top: 6px; font-size: 0.88rem;"><i class="fa-solid fa-location-pin"></i> ${h.address}</p>
+          <div style="margin-top: 14px; display: flex; gap: 16px; font-size: 0.85rem; font-weight: 700;">
+            <div><i class="fa-solid fa-road" style="color: var(--primary);"></i> ${h.distance} km</div>
+            <div><i class="fa-solid fa-clock" style="color: var(--primary);"></i> ${h.travel_time}</div>
+            <div><i class="fa-solid fa-phone" style="color: var(--accent-green);"></i> ${h.phone}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Check saved session
+    if (token) {
+      document.getElementById("nav-items").style.display = "flex";
+      document.getElementById("user-display").style.display = "block";
+      document.getElementById("user-display").innerText = userRole === "doctor" ? "Dr. Health Worker" : "Ramesh Kumar (Patient)";
+      document.getElementById("doctor-nav").style.display = userRole === "doctor" ? "flex" : "none";
+      document.getElementById("patient-nav").style.display = userRole === "patient" ? "flex" : "none";
+      showScreen(userRole === "doctor" ? "doctor-dash-screen" : "patient-dash-screen");
+    }
+  </script>
+</body>
+</html>
